@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GraduationCap, User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import GoogleSignIn from '../../components/auth/GoogleSignIn';
+import { getAuthErrorMessage } from '../../services/authError';
 import toast from 'react-hot-toast';
 
 
@@ -27,7 +29,7 @@ export default function Register() {
         navigate('/', { replace: true });
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Registration failed');
+      toast.error(getAuthErrorMessage(err, 'Registration failed'));
     } finally {
       setLoading(false);
     }
@@ -118,6 +120,8 @@ export default function Register() {
               ) : 'Create Account'}
             </button>
           </form>
+
+          <GoogleSignIn />
 
           <p className="text-center mt-6 text-sm text-gray-500">
             Already have an account?{' '}

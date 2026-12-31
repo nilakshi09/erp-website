@@ -1,36 +1,7 @@
-const express = require('express');
-const cors = require('cors');
-const dotenv = require('dotenv');
+const app = require('./app');
 const connectDB = require('./config/db');
-const authRoutes = require('./routes/authRoutes');
-const serviceRoutes = require('./routes/serviceRoutes');
-const orderRoutes = require('./routes/orderRoutes');
-const requestRoutes = require('./routes/requestRoutes');
-const contactRoutes = require('./routes/contactRoutes');
 const Order = require('./models/Order');
 const Request = require('./models/Request');
-
-dotenv.config();
-
-const app = express();
-
-app.use(
-  cors({
-    origin: true,
-    credentials: true,
-  })
-);
-app.use(express.json());
-
-app.use('/api/auth', authRoutes);
-app.use('/api/services', serviceRoutes);
-app.use('/api/orders', orderRoutes);
-app.use('/api/requests', requestRoutes);
-app.use('/api/contact', contactRoutes);
-
-app.get('/api/health', (req, res) => {
-  res.json({ success: true, message: 'API is running' });
-});
 
 const PORT = process.env.PORT || 5000;
 

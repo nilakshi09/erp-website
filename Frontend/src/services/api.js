@@ -7,7 +7,7 @@ export function getApiBaseURL() {
   if (fromEnv != null && String(fromEnv).trim() !== '') {
     return String(fromEnv).replace(/\/$/, '');
   }
-  return import.meta.env.DEV ? '/api' : 'http://localhost:5000/api';
+  return '/api';
 }
 
 const api = axios.create({

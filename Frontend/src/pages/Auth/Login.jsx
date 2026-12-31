@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GraduationCap, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import GoogleSignIn from '../../components/auth/GoogleSignIn';
+import { getAuthErrorMessage } from '../../services/authError';
 import toast from 'react-hot-toast';
 
 export default function Login() {
@@ -19,16 +21,14 @@ export default function Login() {
     setLoading(true);
     try {
       const user = await login(form.email, form.password);
-      console.log('[Login] success — user:', user?.email, 'role:', user?.role);
       toast.success(`Welcome back, ${user.name}!`);
       if (user.role === 'admin') {
-        console.log('[Login] redirecting admin to /admin/dashboard');
         navigate('/admin/dashboard', { replace: true });
       } else {
         navigate('/', { replace: true });
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Invalid credentials');
+      toast.error(getAuthErrorMessage(err, 'Invalid email or password'));
     } finally {
       setLoading(false);
     }
@@ -139,6 +139,8 @@ export default function Login() {
               ) : 'Sign in'}
             </motion.button>
           </form>
+
+          <GoogleSignIn />
 
           {/* Register Link */}
           <p className="text-center mt-6 text-sm text-slate-500">

@@ -16,23 +16,18 @@ export const AuthProvider = ({ children }) => {
   /** User is read synchronously from localStorage; no async session bootstrap yet. */
   const loading = false;
 
-  const login = async (email, password) => {
-    const base = getApiBaseURL();
-    const { data } = await axios.post(`${base}/auth/login`, { email, password });
+  const authenticate = async (path, payload) => {
+    const { data } = await axios.post(`${getApiBaseURL()}/auth/${path}`, payload);
+    if (!data?.token || !data?.user) throw new Error('Unexpected response from server');
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
     return data.user;
   };
 
-  const register = async (payload) => {
-    const base = getApiBaseURL();
-    const { data } = await axios.post(`${base}/auth/register`, payload);
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('user', JSON.stringify(data.user));
-    setUser(data.user);
-    return data.user;
-  };
+  const login = (email, password) => authenticate('login', { email, password });
+  const register = (payload) => authenticate('register', payload);
+  const loginWithGoogle = (credential) => authenticate('google', { credential });
 
   const logout = () => {
     localStorage.removeItem('token');
@@ -44,7 +39,7 @@ export const AuthProvider = ({ children }) => {
   const isClient = user?.role === 'client';
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin, isClient }}>
+    <AuthContext.Provider value={{ user, loading, login, register, loginWithGoogle, logout, isAdmin, isClient }}>
       {children}
     </AuthContext.Provider>
   );
